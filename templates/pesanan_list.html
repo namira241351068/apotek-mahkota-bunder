@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Pesanan - Apotek Mahkota Bunder{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Pesanan ke supplier</h1>
+  <a class="btn" href="{{ url_for('pesanan_baru') }}">Buat pesanan</a>
+</div>
+{% if current_user.role != 'admin' %}<p class="muted">Anda hanya melihat pesanan yang Anda buat sendiri.</p>{% endif %}
+{% if rows %}
+<table>
+  <thead><tr><th>No.</th><th>Obat</th><th>Jumlah</th><th>Supplier</th><th>Status</th><th>Pemesan</th><th>Waktu (UTC)</th>{% if current_user.role == 'admin' %}<th>Tindakan</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for p in rows %}
+    <tr>
+      <td>{{ p.id }}</td>
+      <td>{{ p.nama }}</td>
+      <td>{{ p.jumlah }} {{ p.satuan }}</td>
+      <td>{{ p.supplier }}</td>
+      <td><span class="badge {{ p.status }}">{{ p.status }}</span></td>
+      <td>{{ p.dibuat_oleh }}</td>
+      <td>{{ p.dibuat_pada }}</td>
+      {% if current_user.role == 'admin' %}
+      <td class="actions">
+        <form method="post" action="{{ url_for('pesanan_status', pesanan_id=p.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if p.status == 'menunggu' %}
+            <button class="btn small" name="aksi" value="setuju">Setujui</button>
+            <button class="btn small ghost" name="aksi" value="tolak">Tolak</button>
+          {% elif p.status == 'disetujui' %}
+            <button class="btn small" name="aksi" value="terima">Barang diterima</button>
+          {% endif %}
+        </form>
+        <form method="post" action="{{ url_for('pesanan_hapus', pesanan_id=p.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn small danger">Hapus</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Belum ada pesanan. Buat pesanan pertama untuk obat yang stoknya menipis.</p>
+{% endif %}
+{% endblock %}

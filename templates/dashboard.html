@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Ringkasan - Apotek Mahkota Bunder{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Apotek Mahkota Bunder</p>
+    <h1>Halo, {{ current_user.username }}</h1>
+    <p>
+      {% if current_user.role == 'admin' %}Anda masuk sebagai penanggung jawab. Pantau stok dan setujui pesanan dari sini.
+      {% else %}Anda masuk sebagai pegawai. Lihat stok obat dan ajukan pesanan bila ada yang menipis.{% endif %}
+    </p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn light" href="{{ url_for('pesanan_baru') }}">Buat pesanan</a>
+    <a class="btn outline" href="{{ url_for('obat_list') }}">Lihat stok obat</a>
+  </div>
+</section>
+
+<div class="cards">
+  <article class="card">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7zM8.5 8.5l7 7"/></svg>
+    <strong>{{ stats.jenis }}</strong>
+    <span>jenis obat tercatat</span>
+  </article>
+  <article class="card {{ 'card-warn' if stats.menipis else 'card-ok' }}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 10v4M12 17h.01"/></svg>
+    <strong>{{ stats.menipis }}</strong>
+    <span>{{ 'perlu dipesan ulang' if stats.menipis else 'stok semua aman' }}</span>
+  </article>
+  <article class="card">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <strong>{{ stats.menunggu }}</strong>
+    <span>pesanan menunggu persetujuan</span>
+  </article>
+</div>
+
+<div class="panels">
+  <section class="panel">
+    <h2>Perlu dipesan ulang</h2>
+    {% if menipis %}
+    <ul class="rows">
+      {% for o in menipis %}
+        {% set pct = [(o.stok * 100 // o.stok_min) if o.stok_min else 0, 100] | min %}
+        <li>
+          <div class="row-top">
+            <span>{{ o.nama }}</span>
+            <span class="muted">{{ o.stok }} / {{ o.stok_min }} {{ o.satuan }}</span>
+          </div>
+          <div class="bar"><span class="fill w{{ (pct // 10) * 10 }}"></span></div>
+        </li>
+      {% endfor %}
+    </ul>
+    <a href="{{ url_for('pesanan_baru') }}">Buat pesanan untuk obat ini</a>
+    {% else %}
+    <p class="muted">Semua stok masih di atas batas minimum. Tidak ada yang perlu dipesan.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Pesanan terbaru</h2>
+    {% if terbaru %}
+    <ul class="rows">
+      {% for p in terbaru %}
+        <li class="row-top">
+          <span>{{ p.nama }} <span class="muted">x {{ p.jumlah }}</span></span>
+          <span class="badge {{ p.status }}">{{ p.status }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <a href="{{ url_for('pesanan_list') }}">Lihat semua pesanan</a>
+    {% else %}
+    <p class="muted">Belum ada pesanan.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Stok obat - Apotek Mahkota Bunder{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Stok obat</h1>
+  {% if current_user.role == 'admin' %}<a class="btn" href="{{ url_for('obat_tambah') }}">Tambah obat</a>{% endif %}
+</div>
+{% if rows %}
+<table>
+  <thead><tr><th>Obat</th><th>Stok</th><th>Level</th><th>Minimum</th>{% if current_user.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for o in rows %}
+    {% set mx = [o.stok_min * 3, 1] | max %}
+    <tr>
+      <td>{{ o.nama }}</td>
+      <td>{{ o.stok }} {{ o.satuan }}{% if o.stok <= o.stok_min %} <span class="badge warn">menipis</span>{% endif %}</td>
+      <td><meter min="0" max="{{ mx }}" low="{{ o.stok_min }}" high="{{ o.stok_min * 2 }}" optimum="{{ mx }}" value="{{ o.stok }}"></meter></td>
+      <td>{{ o.stok_min }}</td>
+      {% if current_user.role == 'admin' %}<td><a href="{{ url_for('obat_ubah', obat_id=o.id) }}">Ubah</a></td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Belum ada data obat.</p>
+{% endif %}
+{% endblock %}

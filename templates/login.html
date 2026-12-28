@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Masuk - Apotek Mahkota Bunder{% endblock %}
+{% block content %}
+<section class="login">
+  <h1>Masuk ke Apotek Mahkota Bunder</h1>
+  <p class="muted">Pemesanan obat ke supplier. Gunakan akun yang diberikan penanggung jawab.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username
+      <input name="username" required maxlength="50" autocomplete="username" autofocus>
+    </label>
+    <label>Password
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button class="btn">Masuk</button>
+  </form>
+</section>
+{% endblock %}

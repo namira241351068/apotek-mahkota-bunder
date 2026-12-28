@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah' if obat_id else 'Tambah' }} obat - Apotek Mahkota Bunder{% endblock %}
+{% block content %}
+<h1>{{ 'Ubah obat' if obat_id else 'Tambah obat' }}</h1>
+<form method="post" class="stack narrow">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nama obat <input name="nama" required maxlength="100" value="{{ o.nama if o else '' }}"></label>
+  <label>Satuan <input name="satuan" required maxlength="20" placeholder="tablet, kapsul, sachet" value="{{ o.satuan if o else '' }}"></label>
+  <label>Stok saat ini <input type="number" name="stok" required min="0" max="1000000" value="{{ o.stok if o else 0 }}"></label>
+  <label>Stok minimum <input type="number" name="stok_min" required min="0" max="1000000" value="{{ o.stok_min if o else 0 }}"></label>
+  <button class="btn">Simpan</button>
+</form>
+{% if obat_id %}
+<form method="post" action="{{ url_for('obat_hapus', obat_id=obat_id) }}" class="danger-zone">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p class="muted">Menghapus obat juga menghapus semua pesanannya.</p>
+  <button class="btn danger">Hapus obat ini</button>
+</form>
+{% endif %}
+{% endblock %}

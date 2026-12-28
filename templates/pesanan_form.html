@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Buat pesanan - Apotek Mahkota Bunder{% endblock %}
+{% block content %}
+<h1>Buat pesanan</h1>
+<form method="post" class="stack narrow">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Obat
+    <select name="obat_id" required>
+      {% for o in obat %}<option value="{{ o.id }}">{{ o.nama }} ({{ o.satuan }})</option>{% endfor %}
+    </select>
+  </label>
+  <label>Jumlah <input type="number" name="jumlah" required min="1" max="100000"></label>
+  <label>Supplier <input name="supplier" required maxlength="100"></label>
+  <button class="btn">Kirim pesanan</button>
+</form>
+{% endblock %}
